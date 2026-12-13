@@ -1,0 +1,533 @@
+{% extends "base.html" %}
+
+{% block title %}QR Code Scanner - Smart QR Pro{% endblock %}
+
+{% block content %}
+<div class="scanner-container">
+  <div style="margin-bottom: 2rem; text-align: center;">
+    <h1 style="font-size: 2rem; margin-bottom: 0.35rem;">QR Code Optical Scanner</h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 580px; margin: 0 auto;">
+      Decode QR images using Python's OpenCV computer vision engine, or use your camera for real-time live optical scanning.
+    </p>
+  </div>
+
+  <!-- Segmented Tabs for Upload vs Live Camera -->
+  <div class="scanner-nav-tabs">
+    <button type="button" class="scanner-tab-btn active" id="tabUploadBtn" data-target="uploadSection">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span>Upload Image Scanner (Python & OpenCV)</span>
+    </button>
+    <button type="button" class="scanner-tab-btn" id="tabCameraBtn" data-target="cameraSection">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span>Live Camera Scanner</span>
+    </button>
+  </div>
+
+  <!-- Tab 1: Image Upload Scanner (Python Backend) -->
+  <div id="uploadSection" class="scanner-tab-content">
+    <div class="card" style="margin-bottom: 2rem;">
+      <div class="card-body">
+        <form id="imageScanForm">
+          <div class="dropzone" id="dropzoneArea">
+            <input type="file" id="scanFileInput" name="image" accept=".png,.jpg,.jpeg,.webp,.bmp" style="display:none;">
+            <div class="dropzone-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <h3 style="font-size:1.15rem; margin-bottom:0.4rem;">Choose, drag &amp; drop, or Ctrl+V paste a QR image</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+              Supports PNG, JPG, JPEG, WEBP (up to 16 MB) or direct clipboard screenshot paste.
+            </p>
+            <button type="button" class="btn btn-secondary btn-sm" id="browseFileBtn">
+              Browse Image File
+            </button>
+          </div>
+
+          <!-- Selected File Details Banner -->
+          <div id="fileSelectedBar" style="display:none; align-items:center; justify-content:space-between; background:var(--bg-card-subtle); padding:10px 16px; border-radius:var(--radius-sm); margin-top:1rem; border:1px solid var(--border-light);">
+            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.9rem; font-weight:600;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span id="selectedFileName">filename.png</span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" id="submitScanBtn">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Scan with Python</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Live Camera Scanner -->
+  <div id="cameraSection" class="scanner-tab-content" style="display:none;">
+    <div class="card" style="margin-bottom: 2rem;">
+      <div class="card-body" style="text-align: center;">
+        <p style="font-size: 0.92rem; color: var(--text-body); margin-bottom: 1.25rem;">
+          Position your QR code within the viewfinder. The scanner requires camera permissions.
+        </p>
+
+        <!-- Camera Viewport -->
+        <div class="camera-wrapper" id="cameraWrapper" style="display:none;">
+          <video id="cameraStream" playsinline></video>
+          <div class="viewfinder-overlay">
+            <div class="viewfinder-corner corner-tl"></div>
+            <div class="viewfinder-corner corner-tr"></div>
+            <div class="viewfinder-corner corner-bl"></div>
+            <div class="viewfinder-corner corner-br"></div>
+          </div>
+        </div>
+
+        <!-- Camera Controls -->
+        <div style="margin-top: 1.5rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="startCameraBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            <span>Start Live Camera</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="stopCameraBtn" style="display:none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="6" width="12" height="12"/></svg>
+            <span>Stop Camera</span>
+          </button>
+        </div>
+
+        <div id="cameraNotice" style="font-size:0.8rem; color:var(--text-muted); margin-top:1rem;">
+          Camera video is processed locally in your browser and never streamed to any external servers.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decoded Result Card (Used by both upload & camera) -->
+  <div id="scanResultCard" class="card" style="display:none; margin-bottom: 2.5rem; border-color: var(--primary-border);">
+    <div class="card-header" style="background: var(--primary-light);">
+      <div class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Decoded QR Content</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <span class="badge" id="stageUsedBadge" style="display:none; background:#FFFFFF; color:var(--primary); border:1px solid var(--primary-border);">Stage 1: Direct</span>
+        <span class="badge" id="resultTypeBadge">Website URL</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <!-- Decoded Raw Content Box -->
+      <div class="form-group">
+        <label class="form-label">Raw Decoded Payload</label>
+        <div id="decodedContentText" style="font-family:'JetBrains Mono', monospace; font-size:0.95rem; color:var(--text-main); background:var(--bg-card-subtle); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border-light); word-break:break-all;">
+        </div>
+      </div>
+
+      <!-- Structured Data Breakdown (e.g. WiFi or UPI) -->
+      <div id="structuredDetailsWrap" style="display:none; margin-bottom: 1.25rem;">
+        <label class="form-label">Structured Fields Extracted</label>
+        <div id="structuredDetailsGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem; background:var(--bg-card-subtle); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border-light);">
+        </div>
+      </div>
+
+      <!-- Safety & Security Status Notice -->
+      <div id="securityNoticeBox" style="display:flex; align-items:center; gap:0.75rem; padding:0.75rem 1rem; border-radius:var(--radius-sm); margin-bottom:1.5rem; font-size:0.88rem; font-weight:600; background:var(--success-bg); color:var(--success); border:1px solid var(--success-border);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span id="securityNoticeText">Security Analysis: Safe URL destination.</span>
+      </div>
+
+      <!-- Actions Toolbar -->
+      <div style="display:flex; gap:1rem; flex-wrap:wrap;" id="scanActionsBar">
+        <button type="button" class="btn btn-secondary" id="copyDecodedBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <span>Copy Decoded Text</span>
+        </button>
+
+        <a href="#" id="openLinkBtn" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:none;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>Open Destination URL</span>
+        </a>
+
+        <button type="button" class="btn btn-pink" id="copyWifiPassBtn" style="display:none;">
+          <span>Copy Wi-Fi Password</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="downloadVcfBtn" style="display:none;">
+          <span>Download Contact (.vcf)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Scan Logs in SQLite -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Recent Scans Logged in SQLite</span>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="clearScansBtn">
+        Clear History
+      </button>
+    </div>
+    <div class="card-body" style="padding:0;">
+      {% if recent_scans %}
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.88rem;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border-light); background:var(--bg-card-subtle); color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">
+                <th style="padding:10px 16px;">Content Preview</th>
+                <th style="padding:10px 16px;">Type</th>
+                <th style="padding:10px 16px;">Source</th>
+                <th style="padding:10px 16px;">Safety</th>
+                <th style="padding:10px 16px;">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in recent_scans %}
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:12px 16px; font-family:'JetBrains Mono', monospace; font-size:0.82rem; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    {{ s.qr_content }}
+                  </td>
+                  <td style="padding:12px 16px;">
+                    <span class="badge">{{ s.content_type }}</span>
+                  </td>
+                  <td style="padding:12px 16px; color:var(--text-muted); font-size:0.8rem;">
+                    {{ s.source }}
+                  </td>
+                  <td style="padding:12px 16px;">
+                    {% if s.is_safe %}
+                      <span style="color:var(--success); font-weight:700;">Safe</span>
+                    {% else %}
+                      <span style="color:var(--danger); font-weight:700;">Caution</span>
+                    {% endif %}
+                  </td>
+                  <td style="padding:12px 16px; color:var(--text-muted); font-size:0.8rem;">
+                    {{ s.scanned_at }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div style="padding:2.5rem; text-align:center; color:var(--text-muted); font-size:0.92rem;">
+          No scan history logged yet. Upload an image or scan with your camera to begin.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Modern JavaScript Barcode / QR detector -->
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Tabs switching
+  const tabUploadBtn = document.getElementById("tabUploadBtn");
+  const tabCameraBtn = document.getElementById("tabCameraBtn");
+  const uploadSection = document.getElementById("uploadSection");
+  const cameraSection = document.getElementById("cameraSection");
+
+  tabUploadBtn.addEventListener("click", () => {
+    tabUploadBtn.classList.add("active");
+    tabCameraBtn.classList.remove("active");
+    uploadSection.style.display = "block";
+    cameraSection.style.display = "none";
+    stopCamera();
+  });
+
+  tabCameraBtn.addEventListener("click", () => {
+    tabCameraBtn.classList.add("active");
+    tabUploadBtn.classList.remove("active");
+    cameraSection.style.display = "block";
+    uploadSection.style.display = "none";
+  });
+
+  // Upload Area Handling
+  const dropzoneArea = document.getElementById("dropzoneArea");
+  const scanFileInput = document.getElementById("scanFileInput");
+  const browseFileBtn = document.getElementById("browseFileBtn");
+  const fileSelectedBar = document.getElementById("fileSelectedBar");
+  const selectedFileName = document.getElementById("selectedFileName");
+  const imageScanForm = document.getElementById("imageScanForm");
+  const submitScanBtn = document.getElementById("submitScanBtn");
+
+  browseFileBtn.addEventListener("click", () => scanFileInput.click());
+  dropzoneArea.addEventListener("click", (e) => {
+    if (e.target !== browseFileBtn) scanFileInput.click();
+  });
+
+  dropzoneArea.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzoneArea.classList.add("dragover");
+  });
+
+  dropzoneArea.addEventListener("dragleave", () => {
+    dropzoneArea.classList.remove("dragover");
+  });
+
+  dropzoneArea.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzoneArea.classList.remove("dragover");
+    if (e.dataTransfer.files.length) {
+      scanFileInput.files = e.dataTransfer.files;
+      handleFileSelected();
+    }
+  });
+
+  scanFileInput.addEventListener("change", handleFileSelected);
+
+  // Support Ctrl+V clipboard image paste anywhere on scanner page
+  document.addEventListener("paste", async (e) => {
+    const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+    for (const item of items) {
+      if (item.type.indexOf("image") !== -1) {
+        const file = item.getAsFile();
+        if (file) {
+          const dt = new DataTransfer();
+          dt.items.add(new File([file], "clipboard_qr.png", { type: file.type || "image/png" }));
+          scanFileInput.files = dt.files;
+          handleFileSelected();
+          window.showToast("Clipboard image pasted — scanning with OpenCV...", "info");
+          imageScanForm.dispatchEvent(new Event("submit"));
+          break;
+        }
+      }
+    }
+  });
+
+  function handleFileSelected() {
+    if (scanFileInput.files.length > 0) {
+      selectedFileName.innerText = scanFileInput.files[0].name;
+      fileSelectedBar.style.display = "flex";
+    }
+  }
+
+  // Handle Image Upload Form Submit
+  imageScanForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!scanFileInput.files.length) {
+      window.showToast("Please choose an image file first.", "error");
+      return;
+    }
+
+    submitScanBtn.disabled = true;
+    submitScanBtn.innerText = "Decoding in OpenCV...";
+
+    try {
+      const formData = new FormData(imageScanForm);
+      const res = await fetch("/api/scan_image", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        window.showToast(data.error || "No QR code detected.", "error");
+        return;
+      }
+
+      displayScanResult(data);
+      window.showToast("QR Code successfully decoded by OpenCV!", "success");
+
+    } catch (err) {
+      console.error(err);
+      window.showToast("Server connection error.", "error");
+    } finally {
+      submitScanBtn.disabled = false;
+      submitScanBtn.innerText = "Scan with Python";
+    }
+  });
+
+  // Display Result Card
+  const scanResultCard = document.getElementById("scanResultCard");
+  const resultTypeBadge = document.getElementById("resultTypeBadge");
+  const decodedContentText = document.getElementById("decodedContentText");
+  const structuredDetailsWrap = document.getElementById("structuredDetailsWrap");
+  const structuredDetailsGrid = document.getElementById("structuredDetailsGrid");
+  const securityNoticeBox = document.getElementById("securityNoticeBox");
+  const securityNoticeText = document.getElementById("securityNoticeText");
+  const copyDecodedBtn = document.getElementById("copyDecodedBtn");
+  const openLinkBtn = document.getElementById("openLinkBtn");
+
+  function displayScanResult(result) {
+    scanResultCard.style.display = "block";
+    resultTypeBadge.innerText = (result.content_type || "Unknown").toUpperCase();
+    decodedContentText.innerText = result.content;
+
+    const stageBadge = document.getElementById("stageUsedBadge");
+    if (stageBadge) {
+      if (result.stage_used) {
+        stageBadge.style.display = "inline-flex";
+        stageBadge.innerText = result.stage_used;
+      } else {
+        stageBadge.style.display = "none";
+      }
+    }
+
+    // Structured fields
+    if (result.details && Object.keys(result.details).length > 0) {
+      structuredDetailsWrap.style.display = "block";
+      structuredDetailsGrid.innerHTML = Object.entries(result.details)
+        .map(([k, v]) => `<div><span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">${k.replace('_', ' ')}</span><div style="font-weight:600; color:var(--text-main); font-size:0.88rem;">${v}</div></div>`)
+        .join('');
+    } else {
+      structuredDetailsWrap.style.display = "none";
+    }
+
+    // Security heuristic check
+    if (result.safety && result.safety.is_suspicious) {
+      securityNoticeBox.style.background = "var(--danger-bg)";
+      securityNoticeBox.style.color = "var(--danger)";
+      securityNoticeBox.style.borderColor = "var(--danger-border)";
+      securityNoticeText.innerText = `Security Warning: ${result.safety.warnings.join(' ') || 'Suspicious URL format detected.'}`;
+    } else {
+      securityNoticeBox.style.background = "var(--success-bg)";
+      securityNoticeBox.style.color = "var(--success)";
+      securityNoticeBox.style.borderColor = "var(--success-border)";
+      securityNoticeText.innerText = "Security Verified: Safe payload inspected.";
+    }
+
+    // Never auto-open URLs. Provide safe link button for user confirmation
+    if (result.content.startsWith("http://") || result.content.startsWith("https://")) {
+      openLinkBtn.style.display = "inline-flex";
+      openLinkBtn.href = result.content;
+    } else {
+      openLinkBtn.style.display = "none";
+    }
+
+    // Smart Action: Wi-Fi Password Copy
+    const copyWifiPassBtn = document.getElementById("copyWifiPassBtn");
+    if (copyWifiPassBtn) {
+      const passMatch = result.content.match(/P:([^;]+);/i);
+      if (result.content.toUpperCase().startsWith("WIFI:") && passMatch && passMatch[1]) {
+        copyWifiPassBtn.style.display = "inline-flex";
+        copyWifiPassBtn.onclick = () => {
+          navigator.clipboard.writeText(passMatch[1]).then(() => {
+            window.showToast("Wi-Fi password copied!", "success");
+          });
+        };
+      } else {
+        copyWifiPassBtn.style.display = "none";
+      }
+    }
+
+    // Smart Action: vCard .vcf Download
+    const downloadVcfBtn = document.getElementById("downloadVcfBtn");
+    if (downloadVcfBtn) {
+      if (result.content.toUpperCase().includes("BEGIN:VCARD")) {
+        downloadVcfBtn.style.display = "inline-flex";
+        downloadVcfBtn.onclick = () => {
+          const blob = new Blob([result.content], { type: "text/vcard;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "contact.vcf";
+          a.click();
+          URL.revokeObjectURL(url);
+          window.showToast("Contact .vcf file downloaded!", "success");
+        };
+      } else {
+        downloadVcfBtn.style.display = "none";
+      }
+    }
+
+    scanResultCard.scrollIntoView({ behavior: "smooth" });
+  }
+
+  // Copy Decoded Content
+  copyDecodedBtn.addEventListener("click", () => {
+    navigator.clipboard.writeText(decodedContentText.innerText).then(() => {
+      window.showToast("Decoded content copied to clipboard!", "success");
+    });
+  });
+
+  // Clear Scan History
+  document.getElementById("clearScansBtn").addEventListener("click", async () => {
+    if (confirm("Are you sure you want to clear your local scan history?")) {
+      await fetch("/api/clear_scans", { method: "POST" });
+      window.location.reload();
+    }
+  });
+
+  // Live Camera Scanner
+  const startCameraBtn = document.getElementById("startCameraBtn");
+  const stopCameraBtn = document.getElementById("stopCameraBtn");
+  const cameraWrapper = document.getElementById("cameraWrapper");
+  const video = document.getElementById("cameraStream");
+  let stream = null;
+  let scanningActive = false;
+  let canvasElement = document.createElement("canvas");
+  let canvas = canvasElement.getContext("2d", { willReadFrequently: true });
+
+  startCameraBtn.addEventListener("click", async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+      video.srcObject = stream;
+      video.setAttribute("playsinline", true);
+      video.play();
+
+      cameraWrapper.style.display = "block";
+      startCameraBtn.style.display = "none";
+      stopCameraBtn.style.display = "inline-flex";
+      scanningActive = true;
+      requestAnimationFrame(scanVideoFrame);
+      window.showToast("Camera active. Align QR code inside frame.", "success");
+    } catch (err) {
+      console.error(err);
+      window.showToast("Unable to access camera. Please verify camera permissions.", "error");
+    }
+  });
+
+  stopCameraBtn.addEventListener("click", stopCamera);
+
+  function stopCamera() {
+    scanningActive = false;
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+    cameraWrapper.style.display = "none";
+    startCameraBtn.style.display = "inline-flex";
+    stopCameraBtn.style.display = "none";
+  }
+
+  function scanVideoFrame() {
+    if (!scanningActive) return;
+
+    if (video.readyState === video.HAVE_ENOUGH_DATA) {
+      canvasElement.height = video.videoHeight;
+      canvasElement.width = video.videoWidth;
+      canvas.drawImage(video, 0, 0, canvasElement.width, canvasElement.height);
+      const imageData = canvas.getImageData(0, 0, canvasElement.width, canvasElement.height);
+
+      if (window.jsQR) {
+        const code = jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: "dontInvert"
+        });
+
+        if (code && code.data && code.data.trim()) {
+          stopCamera();
+          // Log scan to SQLite backend
+          fetch("/api/log_scan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content: code.data })
+          }).then(r => r.json()).then(data => {
+            displayScanResult({
+              content: code.data,
+              content_type: data.content_type || "Unknown",
+              details: data.details || {},
+              safety: data.safety || { is_suspicious: false }
+            });
+            window.showToast("QR code detected and logged!", "success");
+          });
+          return;
+        }
+      }
+    }
+    requestAnimationFrame(scanVideoFrame);
+  }
+});
+</script>
+{% endblock %}

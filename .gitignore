@@ -1,0 +1,35 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Database files
+*.db
+*.db-wal
+*.db-shm
+!smart_qr_template.db
+
+# Tunnel binaries & archives & presentations
+cloudflared.exe
+*.zip
+*.pptx
+
+# Uploads and temporary files
+uploads/*
+!uploads/.gitkeep
+
+# Generated QR outputs (keep directory structure)
+generated_qr/*
+!generated_qr/.gitkeep
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Smart QR Pro{% endblock %}
+{% block page_title %}Operational Dashboard{% endblock %}
+
+{% block content %}
+<!-- Metric Cards Grid -->
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="metric-info">
+      <h3>Total QRs Generated</h3>
+      <div class="metric-value">{{ metrics.total_qrs }}</div>
+      <div class="metric-sub">{{ metrics.static_qrs }} Static &bull; {{ metrics.dynamic_qrs }} Dynamic</div>
+    </div>
+    <div class="metric-icon-box icon-purple">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-info">
+      <h3>Dynamic Links</h3>
+      <div class="metric-value">{{ metrics.dynamic_qrs }}</div>
+      <div class="metric-sub">Editable Redirect Destinations</div>
+    </div>
+    <div class="metric-icon-box icon-cyan">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-info">
+      <h3>Dynamic Visits Tracked</h3>
+      <div class="metric-value">{{ metrics.total_clicks }}</div>
+      <div class="metric-sub">Logged via Redirection Server</div>
+    </div>
+    <div class="metric-icon-box icon-emerald">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-info">
+      <h3>Decoded Scans Logged</h3>
+      <div class="metric-value">{{ metrics.total_scans }}</div>
+      <div class="metric-sub">OpenCV &amp; Camera Scans</div>
+    </div>
+    <div class="metric-icon-box icon-amber">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions Banner -->
+<div class="card" style="padding: 1.25rem 1.75rem; margin-bottom: 2rem;">
+  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h2 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.2rem;">Quick Operations</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Perform common generation, scanning, and data export tasks in one click.</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; flex-wrap:wrap;">
+      <a href="{{ url_for('generator') }}" class="btn btn-primary btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Generate QR</span>
+      </a>
+      <a href="{{ url_for('scanner') }}" class="btn btn-secondary btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Scan Image / Camera</span>
+      </a>
+      <a href="{{ url_for('batch_generator_view') }}" class="btn btn-secondary btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Batch CSV</span>
+      </a>
+      <a href="{{ url_for('export_qr_csv') }}" class="btn btn-outline btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export CSV</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Two-Column Grid: Recent QR Codes & Recent Activity -->
+<div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem;">
+  
+  <!-- Column 1: Recent Saved QR Codes -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span>Recent Generated QR Codes</span>
+      </div>
+      <a href="{{ url_for('history') }}" style="font-size: 0.85rem; font-weight: 600;">View All &rarr;</a>
+    </div>
+
+    {% if recent_qrs %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Preview</th>
+            <th>Name &amp; Type</th>
+            <th>Category</th>
+            <th>Type</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for qr in recent_qrs %}
+          <tr id="record-row-{{ qr.id }}">
+            <td style="width: 50px;">
+              <a href="/{{ qr.qr_image_path }}" target="_blank">
+                <img src="/{{ qr.qr_image_path }}" alt="{{ qr.name }}" style="width: 42px; height: 42px; border-radius: 6px; border: 1px solid var(--border-light); background: #FFF; object-fit: contain;">
+              </a>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: var(--text-main);">{{ qr.name }}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                {{ qr.raw_content }}
+              </div>
+            </td>
+            <td>
+              <span class="badge" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-light);">
+                {{ qr.category }}
+              </span>
+            </td>
+            <td>
+              {% if qr.is_dynamic %}
+                <span class="badge badge-primary">Dynamic</span>
+              {% else %}
+                <span class="badge" style="background: var(--bg-surface-subtle);">Static</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.35rem;">
+                <button class="btn btn-sm btn-icon btn-secondary {% if qr.is_favorite %}favorited{% endif %}" onclick="toggleFavoriteRecord({{ qr.id }}, this)" title="Favorite">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="{% if qr.is_favorite %}#F59E0B{% else %}none{% endif %}" stroke="{% if qr.is_favorite %}#F59E0B{% else %}currentColor{% endif %}" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+                <a href="/{{ qr.qr_image_path }}" download="{{ qr.name }}_qr.png" class="btn btn-sm btn-icon btn-secondary" title="Download PNG">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+      <p style="margin-bottom: 1rem;">No QR codes generated yet.</p>
+      <a href="{{ url_for('generator') }}" class="btn btn-primary btn-sm">Create Your First QR Code</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Column 2: Dynamic Links & Recent Scans -->
+  <div style="display: flex; flex-direction: column; gap: 2rem;">
+    
+    <!-- Dynamic Links Overview Card -->
+    <div class="card" style="margin-bottom: 0;">
+      <div class="card-header">
+        <div class="card-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Dynamic QR Redirections</span>
+        </div>
+        <a href="{{ url_for('dynamic_management') }}" style="font-size: 0.85rem; font-weight: 600;">Manage &rarr;</a>
+      </div>
+
+      {% if dynamic_links %}
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        {% for link in dynamic_links %}
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: var(--bg-surface-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+          <div>
+            <div style="font-weight: 600; font-size: 0.9rem;">{{ link.title }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">/r/{{ link.short_code }} &rarr; {{ link.target_url[:24] }}...</div>
+          </div>
+          <div style="text-align: right;">
+            <span class="badge badge-primary">{{ link.total_clicks }} Clicks</span>
+            <div style="font-size: 0.7rem; color: var(--text-subtle); margin-top: 2px;">
+              {% if link.is_active %}<span style="color:#10B981;">Active</span>{% else %}<span style="color:#EF4444;">Paused</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="text-align: center; color: var(--text-muted); padding: 1.5rem 0;">No dynamic QR codes created yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Recent Scans Card -->
+    <div class="card" style="margin-bottom: 0;">
+      <div class="card-header">
+        <div class="card-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Recent Decoded Scans</span>
+        </div>
+        <a href="{{ url_for('scanner') }}" style="font-size: 0.85rem; font-weight: 600;">Open Scanner &rarr;</a>
+      </div>
+
+      {% if recent_scans %}
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        {% for scan in recent_scans %}
+        <div style="padding: 0.75rem 1rem; background: var(--bg-surface-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <span class="badge" style="background: var(--primary-light); color: var(--primary); font-size: 0.7rem;">{{ scan.content_type }}</span>
+            <span style="font-size: 0.7rem; color: var(--text-subtle);">{{ scan.scanned_at[:16] }}</span>
+          </div>
+          <div style="font-size: 0.85rem; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-main);">
+            {{ scan.qr_content }}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="text-align: center; color: var(--text-muted); padding: 1.5rem 0;">No scans logged yet. Use the scanner to test OpenCV decoding.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

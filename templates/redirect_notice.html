@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Notice - Dynamic QR Status{% endblock %}
+{% block page_title %}Dynamic QR Notice{% endblock %}
+
+{% block content %}
+<div style="max-width: 580px; margin: 3rem auto; text-align: center;">
+  <div class="card" style="padding: 3rem 2rem;">
+    
+    <!-- Status Icon -->
+    <div style="width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center;
+      {% if status == 'expired' %}
+        background: var(--warning-bg); color: var(--warning);
+      {% elif status == 'disabled' %}
+        background: var(--warning-bg); color: var(--warning);
+      {% else %}
+        background: var(--danger-bg); color: var(--danger);
+      {% endif %}
+    ">
+      {% if status == 'expired' %}
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      {% elif status == 'disabled' %}
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+      {% else %}
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      {% endif %}
+    </div>
+
+    <!-- Status Headline -->
+    <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.75rem; color: var(--text-main);">
+      {% if status == 'expired' %}
+        Dynamic QR Link Has Expired
+      {% elif status == 'disabled' %}
+        Dynamic QR Link Is Currently Paused
+      {% else %}
+        QR Code Link Not Found
+      {% endif %}
+    </h2>
+
+    <!-- Explanation Message -->
+    <p style="font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 2rem;">
+      {{ message }}
+    </p>
+
+    {% if link %}
+    <div style="background: var(--bg-surface-subtle); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-size: 0.85rem; margin-bottom: 2rem; text-align: left;">
+      <div><strong>Link Title:</strong> {{ link.title }}</div>
+      <div><strong>Short Code:</strong> <code>{{ link.short_code }}</code></div>
+      {% if link.expires_at %}
+      <div><strong>Expiry Date:</strong> {{ link.expires_at }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div style="display: flex; justify-content: center; gap: 1rem;">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Dashboard</a>
+      <a href="{{ url_for('generator') }}" class="btn btn-secondary">Generate New QR</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}Smart QR Pro - Create. Customize. Scan.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <h1 class="hero-headline">
+    Create. <span class="gradient-text">Customize.</span> Scan.
+  </h1>
+
+  <p class="hero-subtitle">
+    Generate bespoke, high-resolution QR codes with sophisticated lavender and pastel styling, or decode image files and live camera streams with OpenCV computer vision.
+  </p>
+</section>
+
+<!-- Factual SQLite Database Metrics (Feature 8: Simple Analytics) -->
+{% if summary_metrics and summary_metrics.total_qrs > 0 %}
+<div style="display:flex; justify-content:center; align-items:center; gap:2.5rem; flex-wrap:wrap; margin: -1rem auto 2.25rem; padding: 1rem 2rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); max-width: 860px;">
+  <div style="text-align:center;">
+    <div style="font-size:1.5rem; font-weight:800; color:var(--primary);">{{ summary_metrics.total_qrs }}</div>
+    <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; letter-spacing:0.04em;">Total Generated</div>
+  </div>
+  <div style="width:1px; height:32px; background:var(--border-light);"></div>
+  <div style="text-align:center;">
+    <div style="font-size:1.5rem; font-weight:800; color:var(--secondary);">{{ summary_metrics.most_common_type|upper }}</div>
+    <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; letter-spacing:0.04em;">Top Format ({{ summary_metrics.most_common_type_pct }}%)</div>
+  </div>
+  <div style="width:1px; height:32px; background:var(--border-light);"></div>
+  <div style="text-align:center;">
+    <div style="font-size:1.5rem; font-weight:800; color:#10B981;">{{ summary_metrics.recent_24h }}</div>
+    <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; letter-spacing:0.04em;">Past 24 Hours</div>
+  </div>
+  <div style="width:1px; height:32px; background:var(--border-light);"></div>
+  <div style="text-align:center;">
+    <div style="font-size:1.5rem; font-weight:800; color:var(--primary-dark);">{{ summary_metrics.total_scans_logged }}</div>
+    <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; letter-spacing:0.04em;">Scans Logged</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- The Two Prominent Primary Options (Directly on Home Page) -->
+<section class="primary-actions-grid">
+  <!-- Option 1: Generate QR Code -->
+  <div class="action-card">
+    <div>
+      <div class="action-card-icon lavender">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+          <line x1="10" y1="7" x2="10" y2="7.01"></line>
+          <line x1="14" y1="7" x2="14" y2="7.01"></line>
+        </svg>
+      </div>
+      <h2 class="action-card-title">Generate QR Code</h2>
+      <p class="action-card-desc">
+        Create tailored QR codes for Website URLs, Wi-Fi networks, digital vCard contacts, UPI payments, WhatsApp, and SMS. Customize foreground and background colors, adjust error correction, embed logos, and download print-ready PNG images.
+      </p>
+    </div>
+    <div>
+      <a href="{{ url_for('generator') }}" class="btn btn-primary" style="width: 100%;">
+        <span>Launch QR Generator</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Option 2: Scan QR Code -->
+  <div class="action-card">
+    <div>
+      <div class="action-card-icon pink">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+          <circle cx="12" cy="12" r="3.2"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+        </svg>
+      </div>
+      <h2 class="action-card-title">Scan QR Code</h2>
+      <p class="action-card-desc">
+        Upload any QR code image (PNG, JPG, WEBP) for instant decoding by OpenCV's multi-stage computer vision engine, or activate your device camera for real-time live optical scanning with automatic content identification and link safety inspection.
+      </p>
+    </div>
+    <div>
+      <a href="{{ url_for('scanner') }}" class="btn btn-pink" style="width: 100%;">
+        <span>Launch QR Scanner</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Live QR Preview Widget -->
+<section class="live-demo-card">
+  <div class="live-demo-grid">
+    <div>
+      <span class="section-tag">Instant Visual Demonstration</span>
+      <h3 style="font-size: 1.5rem; margin-bottom: 0.75rem;">Interactive Live QR Preview</h3>
+      <p style="color: var(--text-body); font-size: 0.95rem; margin-bottom: 1.25rem;">
+        Type any web address or text below to generate an immediate live preview rendered with our Python backend color presets.
+      </p>
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label for="homeDemoInput" class="form-label">QR Content or Website URL</label>
+        <div style="display:flex; gap:0.5rem;">
+          <input type="text" id="homeDemoInput" class="form-control" value="https://www.python.org" placeholder="Enter text or URL...">
+          <button type="button" class="btn btn-primary" id="homeDemoGenerateBtn" style="white-space:nowrap;">
+            Update Preview
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:0.5rem; margin-top: 1rem; flex-wrap:wrap;">
+        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">Color Presets:</span>
+        <button type="button" class="btn btn-secondary btn-sm home-preset-btn active" data-fg="#5B4B8A" data-fg-end="#D46A88" data-bg="#FAF7FD">Lavender</button>
+        <button type="button" class="btn btn-secondary btn-sm home-preset-btn" data-fg="#B83280" data-fg-end="#6B4E9B" data-bg="#FFF5F7">Pastel Pink</button>
+        <button type="button" class="btn btn-secondary btn-sm home-preset-btn" data-fg="#4A154B" data-fg-end="#9B72CF" data-bg="#FFFFFF">Royal Purple</button>
+        <button type="button" class="btn btn-secondary btn-sm home-preset-btn" data-fg="#111827" data-fg-end="#4B5563" data-bg="#FFFFFF">Classic Black</button>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:0.5rem; margin-top: 0.75rem; flex-wrap:wrap;">
+        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">Shape &amp; Style:</span>
+        <button type="button" class="btn btn-secondary btn-sm home-shape-btn active" data-shape="rounded" data-grad="horizontal" data-frame="none">Rounded Gradient</button>
+        <button type="button" class="btn btn-secondary btn-sm home-shape-btn" data-shape="circle" data-grad="radial" data-frame="none">Dots Radial</button>
+        <button type="button" class="btn btn-secondary btn-sm home-shape-btn" data-shape="square" data-grad="solid" data-frame="card">Scan Me Frame</button>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <a href="{{ url_for('generator') }}" id="customizeInStudioBtn" class="btn btn-secondary btn-sm">
+          <span>Customize Shapes, Logos &amp; Export in Studio &rarr;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Preview Display -->
+    <div class="demo-qr-box">
+      <div class="preview-image-wrap" style="padding: 10px; margin-bottom: 0.75rem;">
+        <img id="homeDemoImg" src="/generated_qr/demo_lavender_qr_32a166fb.png" alt="Live QR Preview">
+      </div>
+      <div style="display:flex; align-items:center; gap:0.4rem; font-size:0.8rem; font-weight:700; color:var(--primary);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span id="homeDemoStatus">Optimal Contrast (7.02:1) &bull; Ready to Scan</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Advanced Platform Suite Quick Links -->
+<section style="margin-bottom: 3rem;">
+  <div class="section-header" style="margin-bottom: 1.5rem;">
+    <div class="section-tag">Full-Stack Suite</div>
+    <h2 class="section-title" style="font-size: 1.75rem;">Pro Tools Ready Out of the Box</h2>
+  </div>
+  <div class="quick-tools-grid">
+    <a href="{{ url_for('dynamic_management') }}" class="card" style="padding: 1.5rem; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+          <span class="badge badge-primary">Dynamic Engine</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <h3 style="font-size:1.1rem; margin-bottom:0.4rem;">Editable Dynamic QR Links</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.5;">Update destination URLs anytime without reprinting, toggle pause/active status, and monitor real visits.</p>
+      </div>
+      <span style="font-size:0.84rem; font-weight:700; color:var(--primary);">Manage Dynamic Links &rarr;</span>
+    </a>
+
+    <a href="{{ url_for('analytics_view') }}" class="card" style="padding: 1.5rem; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+          <span class="badge badge-primary">Live Charts</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-pink)" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3 style="font-size:1.1rem; margin-bottom:0.4rem;">Interactive Visual Analytics</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.5;">Explore 14-day click trends, category breakdown donuts, and format stats powered by SQLite &amp; Chart.js.</p>
+      </div>
+      <span style="font-size:0.84rem; font-weight:700; color:var(--accent-pink);">View Analytics Dashboard &rarr;</span>
+    </a>
+
+    <a href="{{ url_for('generator') }}?batch=1" class="card" style="padding: 1.5rem; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+          <span class="badge badge-primary">Bulk Export</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h3 style="font-size:1.1rem; margin-bottom:0.4rem;">Bulk CSV-to-ZIP Studio</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.5;">Upload a CSV spreadsheet to generate hundreds of styled QR codes packaged in a single ZIP with error reports.</p>
+      </div>
+      <span style="font-size:0.84rem; font-weight:700; color:var(--primary);">Open Batch Studio &rarr;</span>
+    </a>
+  </div>
+</section>
+
+<!-- Features Highlight Section -->
+<section class="features-section">
+  <div class="section-header">
+    <div class="section-tag">Key Architecture & Capabilities</div>
+    <h2 class="section-title">Built with Python, Pillow & OpenCV</h2>
+  </div>
+
+  <div class="features-grid">
+    <!-- Feature 1 -->
+    <div class="feature-card">
+      <div class="feature-icon-wrapper">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <h3 class="feature-title">11+ Supported Formats</h3>
+      <p class="feature-text">
+        Generate formatted payloads for Website URLs, Wi-Fi networks, digital vCard 3.0 cards, UPI Indian payments, WhatsApp chats, SMS, and geolocation coordinates.
+      </p>
+    </div>
+
+    <!-- Feature 2 -->
+    <div class="feature-card">
+      <div class="feature-icon-wrapper" style="background: var(--accent-pink-light); color: var(--accent-pink);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+      </div>
+      <h3 class="feature-title">Lavender & Pink Styling</h3>
+      <p class="feature-text">
+        Bespoke color palettes with built-in WCAG contrast calculations. Center logo badging automatically optimizes error correction to level 'High' (30% redundancy).
+      </p>
+    </div>
+
+    <!-- Feature 3 -->
+    <div class="feature-card">
+      <div class="feature-icon-wrapper" style="background: var(--accent-lavender-light); color: var(--accent-lavender);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h20M12 2v20"/><circle cx="12" cy="12" r="7"/></svg>
+      </div>
+      <h3 class="feature-title">OpenCV & Live Scanning</h3>
+      <p class="feature-text">
+        Multi-stage computer vision decoding using OpenCV with CLAHE enhancement and Otsu's thresholding, alongside live camera capture with instant link safety alerts.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const homeDemoInput = document.getElementById("homeDemoInput");
+  const homeDemoGenerateBtn = document.getElementById("homeDemoGenerateBtn");
+  const homeDemoImg = document.getElementById("homeDemoImg");
+  const homePresetBtns = document.querySelectorAll(".home-preset-btn");
+  const homeShapeBtns = document.querySelectorAll(".home-shape-btn");
+  const customizeInStudioBtn = document.getElementById("customizeInStudioBtn");
+
+  let currentFg = "#5B4B8A";
+  let currentFgEnd = "#D46A88";
+  let currentBg = "#FAF7FD";
+  let currentShape = "rounded";
+  let currentGrad = "horizontal";
+  let currentFrame = "none";
+  let currentObjectUrl = null;
+
+  homePresetBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      homePresetBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFg = btn.dataset.fg;
+      currentFgEnd = btn.dataset.fgEnd || "#D46A88";
+      currentBg = btn.dataset.bg;
+      updateHomeDemo();
+    });
+  });
+
+  homeShapeBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      homeShapeBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentShape = btn.dataset.shape;
+      currentGrad = btn.dataset.grad;
+      currentFrame = btn.dataset.frame;
+      updateHomeDemo();
+    });
+  });
+
+  homeDemoGenerateBtn.addEventListener("click", updateHomeDemo);
+  homeDemoInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") updateHomeDemo();
+  });
+
+  async function updateHomeDemo() {
+    const text = (homeDemoInput.value || "https://www.python.org").trim();
+    customizeInStudioBtn.href = `/generator?type=url&prefill=${encodeURIComponent(text)}`;
+
+    try {
+      homeDemoGenerateBtn.disabled = true;
+      homeDemoGenerateBtn.innerText = "Rendering...";
+
+      const res = await fetch("/api/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: text,
+          fg_color: currentFg,
+          fg_color_end: currentFgEnd,
+          bg_color: currentBg,
+          size: 8,
+          error_correction: "M",
+          module_style: currentShape,
+          gradient_mode: currentGrad,
+          frame_style: currentFrame,
+          frame_text: "SCAN ME"
+        })
+      });
+
+      if (res.ok) {
+        const blob = await res.blob();
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(blob);
+        homeDemoImg.src = currentObjectUrl;
+      }
+    } catch (err) {
+      console.error("Demo preview error:", err);
+    } finally {
+      homeDemoGenerateBtn.disabled = false;
+      homeDemoGenerateBtn.innerText = "Update Preview";
+    }
+  }
+});
+</script>
+{% endblock %}

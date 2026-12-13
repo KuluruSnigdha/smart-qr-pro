@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Help &amp; College Viva Guide - Smart QR Pro{% endblock %}
+{% block page_title %}Technical Guide &amp; College Viva Preparation{% endblock %}
+
+{% block content %}
+<div style="max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem;">
+
+  <!-- Section 1: Viva Quick Guide Callout -->
+  <div class="card" style="background: var(--bg-surface-subtle); border-left: 4px solid var(--primary);">
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+      <span class="brand-icon" style="width: 32px; height: 32px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </span>
+      <h2 style="font-size: 1.25rem; font-weight: 800;">College Viva Voce &amp; Project Explanation Guide</h2>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;">
+      This comprehensive guide helps you explain the software architecture, Python algorithms, computer vision pipelines, and database design to your college faculty and examiners during your project viva or evaluation.
+    </p>
+  </div>
+
+  <!-- Section 2: Anatomy of a QR Code -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span>1. Anatomy &amp; Mathematical Structure of QR Codes</span>
+      </div>
+    </div>
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.6;">
+      A Quick Response (QR) code is a two-dimensional matrix barcode invented in 1994 by Denso Wave. Unlike linear 1D barcodes that only store numbers horizontally, QR codes store data in both horizontal and vertical dimensions:
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div style="padding: 1rem; background: var(--bg-surface-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">Finder Patterns</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          The three concentric square patterns located at the top-left, top-right, and bottom-left corners. They allow the scanner (OpenCV) to detect 360-degree rotation and perspective distortion.
+        </p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--accent-cyan); margin-bottom: 0.25rem;">Alignment Patterns</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Smaller square patterns distributed in larger QR versions (Version 2 and above) to correct for curved surfaces or non-planar image warps.
+        </p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--accent-emerald); margin-bottom: 0.25rem;">Timing Patterns</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Alternating dark and light modules running horizontally and vertically between the finder patterns to establish the coordinate grid dimensions.
+        </p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--accent-amber); margin-bottom: 0.25rem;">Quiet Zone (Margin)</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          A minimum 4-module wide blank border around the QR code that separates the data matrix from surrounding background noise.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Error Correction Levels Table -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>2. Reed-Solomon Error Correction Explained</span>
+      </div>
+    </div>
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.6;">
+      QR codes use the mathematical <strong>Reed-Solomon Error Correction Code (ECC)</strong> algorithm. This adds redundancy bytes so the QR code can be partially dirty, smudged, or occluded by a center logo, and still be decoded with 100% accuracy:
+    </p>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Level</th>
+            <th>Recovery Capacity</th>
+            <th>Best Use Case in Smart QR Pro</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>L (Low)</strong></td>
+            <td>Approx. 7% of damaged codewords</td>
+            <td>Long text payloads where minimal QR density is required.</td>
+          </tr>
+          <tr>
+            <td><strong>M (Medium)</strong></td>
+            <td>Approx. 15% of damaged codewords</td>
+            <td>Standard default level. Best balance between data density and readability.</td>
+          </tr>
+          <tr>
+            <td><strong>Q (Quartile)</strong></td>
+            <td>Approx. 25% of damaged codewords</td>
+            <td>Industrial labels or environments where mild dirt/wear is expected.</td>
+          </tr>
+          <tr>
+            <td><strong>H (High)</strong></td>
+            <td>Approx. 30% of damaged codewords</td>
+            <td><strong>Mandatory for Center Logos!</strong> Ensures QR remains scannable even when logo covers up to 25% of center area.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 4: Static vs Dynamic QR Codes -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>3. Static vs. Dynamic QR Code Comparison</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Characteristic</th>
+            <th>Static QR Code</th>
+            <th>Dynamic QR Code</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Encoded Content</strong></td>
+            <td>Fixed target data (e.g. Wi-Fi credentials, direct URL)</td>
+            <td>Application redirect endpoint (e.g. <code>/r/abc123</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Editable Destination?</strong></td>
+            <td>No (Requires reprinting new QR image)</td>
+            <td><strong>Yes!</strong> Destination URL can be updated anytime in database</td>
+          </tr>
+          <tr>
+            <td><strong>Scan &amp; Visit Analytics?</strong></td>
+            <td>No (Decoded purely offline on device)</td>
+            <td><strong>Yes!</strong> Server logs IP, User-Agent, and timestamp on redirect</td>
+          </tr>
+          <tr>
+            <td><strong>Expiration Dates?</strong></td>
+            <td>No (Valid forever)</td>
+            <td><strong>Yes!</strong> Optional expiry timestamp supported</td>
+          </tr>
+          <tr>
+            <td><strong>Server Dependency?</strong></td>
+            <td>Works 100% offline without server</td>
+            <td>Requires application redirect server to be accessible</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 5: Frequent Examiner Viva Questions -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>4. Examiner Viva Voce Q&amp;A</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <div style="background: var(--bg-surface-subtle); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+          Q1: How does Python decode uploaded QR images in this project?
+        </h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">
+          <strong>Answer:</strong> We use OpenCV's <code>cv2.QRCodeDetector</code>. The image is passed through a multi-stage preprocessing pipeline: if direct detection fails, we convert to grayscale, apply Contrast Limited Adaptive Histogram Equalization (CLAHE) to boost local contrast, and apply Otsu's thresholding before decoding.
+        </p>
+      </div>
+
+      <div style="background: var(--bg-surface-subtle); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+          Q2: How does the dynamic QR code system prevent malicious open redirects?
+        </h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">
+          <strong>Answer:</strong> In <code>validators.py</code> and <code>dynamic_qr.py</code>, we validate target URLs before saving them. We enforce safe schemes (only <code>http</code> and <code>https</code>), reject dangerous schemes like <code>javascript:</code>, <code>data:</code>, or <code>file:</code>, and run heuristic checks for raw IP addresses and punycode obfuscation.
+        </p>
+      </div>
+
+      <div style="background: var(--bg-surface-subtle); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+          Q3: How is data persistence handled in SQLite?
+        </h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">
+          <strong>Answer:</strong> We use Python's built-in <code>sqlite3</code> module. We initialize tables with <code>CREATE TABLE IF NOT EXISTS</code>, turn on foreign keys with <code>PRAGMA foreign_keys = ON;</code>, and use parameterized SQL queries (e.g. <code>cursor.execute(sql, params)</code>) to ensure data persists between server restarts while preventing SQL injection.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+cloudflared.exe
+*.pptx
+*.zip
+smart_qr.db
+generated_qr/*.png
+generated_qr/*.svg
+generated_qr/*.pdf
+generated_qr/*.zip
+generated_qr/*.csv
+!generated_qr/.gitkeep
+uploads/*
+!uploads/.gitkeep
+.git/
+
