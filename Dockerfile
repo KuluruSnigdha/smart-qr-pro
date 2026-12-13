@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN mkdir -p generated_qr uploads && chmod -R 777 generated_qr uploads
+RUN mkdir -p generated_qr uploads && chmod -R 777 /app
 
 EXPOSE 7860
 
