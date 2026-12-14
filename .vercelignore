@@ -11,3 +11,4 @@ generated_qr/*
 !generated_qr/.gitkeep
 uploads/*
 !uploads/.gitkeep
+
