@@ -548,7 +548,7 @@
       <div class="card-body">
         <div class="preview-display">
           <div class="preview-image-wrap">
-            <img id="mainQrPreview" src="/generated_qr/demo_lavender_qr_32a166fb.png" alt="Generated QR Preview">
+            <img id="mainQrPreview" src="/static/demo_qr.png" alt="Generated QR Preview">
           </div>
         </div>
 
@@ -873,10 +873,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Update Preview
-      mainQrPreview.src = data.qr_image_url;
+      // Update Preview (prefer inline data URI on serverless hosts, fallback to file URL)
+      const displaySrc = data.qr_data_uri || data.qr_image_url;
+      mainQrPreview.src = displaySrc;
       previewRawContent.innerText = data.raw_content;
-      downloadPngBtn.href = data.qr_image_url;
+      downloadPngBtn.href = displaySrc;
       downloadPngBtn.setAttribute("download", `${(data.name || 'qr').toLowerCase().replace(/\s+/g, '_')}.png`);
 
       // SVG & PDF Exports (Feature 6)

@@ -12,8 +12,10 @@ import io
 from datetime import datetime
 from typing import List, Dict, Any, Optional, Tuple
 
-# Default database location relative to project root
-DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "smart_qr.db")
+# Default database location relative to project root (uses /tmp on read-only serverless hosts)
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")) or not os.access(_BASE_DIR, os.W_OK)
+DEFAULT_DB_PATH = "/tmp/smart_qr.db" if _IS_SERVERLESS else os.path.join(_BASE_DIR, "smart_qr.db")
 
 
 def get_db_connection(db_path: Optional[str] = None) -> sqlite3.Connection:

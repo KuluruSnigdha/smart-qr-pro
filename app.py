@@ -8,6 +8,7 @@ and core Python modules (qrcode, OpenCV, SQLite, dynamic redirects).
 import os
 import io
 import uuid
+import base64
 from datetime import datetime
 from flask import (
     Flask,
@@ -525,11 +526,20 @@ def api_generate_qr():
         # Intelligent content type detection
         intelligence = detect_content_type(raw_content)
 
+        # Encode inline data URI so stateless serverless hosts (e.g. Vercel) render reliably
+        qr_data_uri = None
+        try:
+            with open(abs_path, "rb") as _img_f:
+                qr_data_uri = "data:image/png;base64," + base64.b64encode(_img_f.read()).decode("ascii")
+        except Exception:
+            pass
+
         return jsonify({
             "success": True,
             "record_id": record_id,
             "name": name,
             "qr_image_url": f"/{rel_path}",
+            "qr_data_uri": qr_data_uri,
             "svg_url": f"/api/export/{record_id}/svg",
             "pdf_url": f"/api/export/{record_id}/pdf",
             "poster_url": f"/api/export/{record_id}/poster",
@@ -640,7 +650,7 @@ def api_export_record(record_id, file_format):
     ec = record["error_correction"]
 
     if fmt == "png":
-        abs_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), record["qr_image_path"])
+        abs_path = os.path.join(GENERATED_DIR, os.path.basename(record["qr_image_path"]))
         if not os.path.exists(abs_path):
             _, abs_path, _ = save_qr_code(content, name, fg, bg, size, 4, ec)
         return send_file(abs_path, as_attachment=True, download_name=f"{sanitize_filename(name)}.png", mimetype="image/png")
@@ -654,7 +664,7 @@ def api_export_record(record_id, file_format):
         return send_file(abs_path, as_attachment=True, download_name=f"{sanitize_filename(name)}.pdf", mimetype="application/pdf")
 
     elif fmt == "poster":
-        abs_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), record["qr_image_path"])
+        abs_path = os.path.join(GENERATED_DIR, os.path.basename(record["qr_image_path"]))
         if not os.path.exists(abs_path):
             _, abs_path, _ = save_qr_code(content, name, fg, bg, size, 4, ec)
         poster_abs = generate_qr_poster(abs_path, title=name.upper(), subtitle="Scan with your phone")
@@ -757,7 +767,7 @@ def api_delete_qr(record_id):
     image_rel_path = delete_qr_record(record_id)
     if image_rel_path:
         # Attempt to delete file if within generated_qr directory
-        abs_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), image_rel_path)
+        abs_p = os.path.join(GENERATED_DIR, os.path.basename(image_rel_path))
         if os.path.exists(abs_p):
             try:
                 os.remove(abs_p)

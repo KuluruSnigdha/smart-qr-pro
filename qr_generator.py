@@ -20,10 +20,11 @@ from qr_customizer import (
     COLOR_PRESETS
 )
 
-# Output directories
+# Output directories (uses /tmp on read-only serverless hosts like Vercel)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-GENERATED_DIR = os.path.join(BASE_DIR, "generated_qr")
-UPLOADS_DIR = os.path.join(BASE_DIR, "uploads")
+_IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")) or not os.access(BASE_DIR, os.W_OK)
+GENERATED_DIR = "/tmp/generated_qr" if _IS_SERVERLESS else os.path.join(BASE_DIR, "generated_qr")
+UPLOADS_DIR = "/tmp/uploads" if _IS_SERVERLESS else os.path.join(BASE_DIR, "uploads")
 
 os.makedirs(GENERATED_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)

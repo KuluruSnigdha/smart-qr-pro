@@ -1,0 +1,13 @@
+cloudflared.exe
+*.pptx
+*.zip
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+.pytest_cache/
+tests/
+generated_qr/*
+!generated_qr/.gitkeep
+uploads/*
+!uploads/.gitkeep
