@@ -55,7 +55,6 @@ from qr_generator import (
     GENERATED_DIR,
     UPLOADS_DIR
 )
-from qr_scanner import detect_and_decode_qr, identify_content_type
 from dynamic_qr import (
     create_dynamic_qr_entry,
     handle_redirect,
@@ -693,6 +692,8 @@ def api_scan_image():
     file.save(temp_path)
 
     try:
+        # Lazy import keeps cold-start fast for non-scan pages
+        from qr_scanner import detect_and_decode_qr
         # Run OpenCV QR decoder
         result = detect_and_decode_qr(temp_path)
 
@@ -726,6 +727,7 @@ def api_log_scan():
     if not content:
         return jsonify({"success": False, "error": "Missing QR content."}), 400
 
+    from qr_scanner import identify_content_type
     content_type, details = identify_content_type(content)
     sec_analysis = check_payload_security(content)
 

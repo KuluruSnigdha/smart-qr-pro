@@ -4,7 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Smart QR Pro - Smart Python QR Generator & Scanner{% endblock %}</title>
-  <meta name="description" content="College Python Project: Complete full-stack QR generator, OpenCV scanner, and SQLite management system with a refined lavender and light-pink interface.">
+  <meta name="description" content="Create custom QR codes with shapes, gradients, logos & contrast checks, track dynamic links, and scan QR images reliably with OpenCV.">
+  <meta property="og:title" content="Smart QR Pro - QR Studio & OpenCV Scanner">
+  <meta property="og:description" content="Create custom scannable QR codes with shapes, gradients & logos, edit dynamic redirect links, and decode blurry/dark QR photos with 8-stage OpenCV.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.url_root }}">
+  <meta property="og:image" content="{{ request.url_root.rstrip('/') }}/static/og_preview.png">
+  <meta name="twitter:card" content="summary_large_image">
   
   <!-- Favicon / Brand Styling -->
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
